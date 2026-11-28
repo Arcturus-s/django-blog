@@ -1,3 +1,4 @@
+![License](https://img.shields.io/badge/license-MIT-blue)
 # Django 博客系统（工程化改造版）
 
 一个基于 Django 的多用户博客系统，支持个人站点、文章分类/标签/归档、评论树、点赞点踩、验证码登录与后台管理。
