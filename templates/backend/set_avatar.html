@@ -1,0 +1,28 @@
+{% extends 'site.html' %}
+{% block content %}
+    <form action="" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <p>原头像</p>
+        <img src="/media/{{user_obj.avatar}}/" alt="" width="200px">
+        <p>
+            <label for="myfile">新头像:
+                <br>
+                <img src="/static/image/default.jpg" alt="" width="200px" id="myimg">
+            </label>
+        </p>
+        <input type="file" id="myfile" style="display: none" name="avatar">
+        <input type="submit" value="修改头像">
+    </form>
+{% endblock %}
+{% block js %}
+    <script>
+        $('#myfile').change(function () {
+            let fileObj = $(this)[0].files[0]
+            let myFileReaderObj = new FileReader()
+            myFileReaderObj.readAsDataURL(fileObj)
+            myFileReaderObj.onload=function (){
+                $('#myimg').attr('src',myFileReaderObj.result)
+            }
+        })
+    </script>
+{% endblock %}

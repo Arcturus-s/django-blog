@@ -1,0 +1,22 @@
+# Web 框架
+Django==5.2.18
+
+# 数据库驱动（MySQL）
+mysqlclient==2.3.0
+
+# 缓存
+django-redis==7.0.0
+redis==4.6.0
+
+# 图片处理（图形验证码、头像）
+pillow==13.0.0
+
+# 富文本清洗依赖（app01/sanitizer.py 使用 bs4 做白名单过滤）
+beautifulsoup4==4.15.0
+
+# 配置
+python-dotenv==1.2.4
+
+# 生产运行与静态文件
+waitress==3.0.2
+whitenoise==6.12.0

@@ -1,0 +1,32 @@
+{% extends 'backend/backend.html' %}
+{% block content %}
+	<h3>添加文章</h3>
+    <form action="" method="post">
+        {% csrf_token %}
+        <p>标题:</p>
+        <div>
+            <input type="text" name="title" class="form-control">
+        </div>
+        <br>
+        <p>内容:</p>
+        <div>
+            <textarea name="content" id="content" cols="30" rows="10"></textarea>
+        </div>
+        <br>
+        <p>分类:</p>
+        <div>
+            {% for category_obj in category_queryset %}
+                <input type="radio" name="category_id" value="{{ category_obj.pk }}">{{ category_obj.name }}
+            {% endfor %}
+        </div>
+        <br>
+        <p>标签:</p>
+        <div>
+            {% for tag_obj in tag_queryset %}
+                <input type="checkbox" name="tags" value="{{ tag_obj.pk }}" >{{ tag_obj.name }}
+            {% endfor %}
+        </div>
+        <br>
+        <input type="submit" value="提交文章" class="btn btn-success">
+    </form>
+{% endblock %}

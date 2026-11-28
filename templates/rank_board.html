@@ -1,0 +1,118 @@
+<div class="panel panel-primary rank-panel">
+    <div class="panel-heading">
+        <h3 class="panel-title">用户排行榜</h3>
+    </div>
+
+    <style>
+        /* 排行榜在 col-md-2 这种窄栏里，必须压制 Bootstrap 的 float 布局，否则三个 tab
+           和每行的“名次/用户名/数值”都会被挤到下一行 */
+        .rank-panel .nav-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .rank-panel .nav-tabs > li {
+            float: none;          /* Bootstrap: .nav-tabs>li{float:left} —— 宽度不够就换行 */
+            flex: 1 1 0;
+            min-width: 0;
+            margin-bottom: -1px;
+        }
+
+        .rank-panel .nav-tabs > li > a {
+            padding: 8px 4px;
+            margin-right: 0;
+            font-size: 13px;
+            line-height: 20px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rank-panel .tab-content { padding-top: 6px; }
+
+        .rank-panel .list-group { margin-bottom: 0; }
+
+        .rank-panel .list-group-item {
+            display: flex;          /* 一行内：名次 + 用户名 + 数值 */
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 6px;
+            padding: 8px 10px;
+            white-space: nowrap;
+        }
+
+        .rank-panel .rank-no { flex: 0 0 auto; }
+
+        .rank-panel .rank-name {
+            flex: 1 1 auto;
+            min-width: 0;           /* 不加这行，flex 子项不会收缩，省略号也不生效 */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .rank-panel .rank-score {
+            flex: 0 0 auto;
+            float: none;            /* Bootstrap: .badge{float:right} */
+            margin-left: auto;
+        }
+    </style>
+
+    <div class="panel-body">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#rank-article" aria-controls="rank-article" role="tab" data-toggle="tab">发文榜</a></li>
+            <li role="presentation"><a href="#rank-like" aria-controls="rank-like" role="tab" data-toggle="tab">获赞榜</a></li>
+            <li role="presentation"><a href="#rank-active" aria-controls="rank-active" role="tab" data-toggle="tab">活跃榜</a></li>
+        </ul>
+
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="rank-article">
+                <ul class="list-group">
+                    {% for u in article_rank %}
+                        <li class="list-group-item">
+                            <span class="label rank-no {% if forloop.counter <= 3 %}label-warning{% else %}label-default{% endif %}">{{ forloop.counter }}</span>
+                            <a class="rank-name" href="/{{ u.username }}/" title="{{ u.username }}">{{ u.username }}</a>
+                            <span class="badge rank-score">{{ u.count_num }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">还没人发文章</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div role="tabpanel" class="tab-pane" id="rank-like">
+                <ul class="list-group">
+                    {% for u in like_rank %}
+                        <li class="list-group-item">
+                            <span class="label rank-no {% if forloop.counter <= 3 %}label-warning{% else %}label-default{% endif %}">{{ forloop.counter }}</span>
+                            <a class="rank-name" href="/{{ u.username }}/" title="{{ u.username }}">{{ u.username }}</a>
+                            <span class="badge rank-score">{{ u.score }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">还没人获得点赞</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div role="tabpanel" class="tab-pane" id="rank-active">
+                <ul class="list-group">
+                    {% for u in active_rank %}
+                        <li class="list-group-item">
+                            <span class="label rank-no {% if forloop.counter <= 3 %}label-warning{% else %}label-default{% endif %}">{{ forloop.counter }}</span>
+                            <a class="rank-name" href="/{{ u.username }}/" title="{{ u.username }}">{{ u.username }}</a>
+                            <span class="badge rank-score">{{ u.score }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">近30天无活跃记录</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <small class="text-muted">当前活跃度是根据近30天发表文章数*3+评论数*1计算</small>
+    </div>
+</div>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'bootstrap-3.4.1-dist/css/bootstrap.min.css' %}">
+    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'bootstrap-3.4.1-dist/js/bootstrap.min.js' %}"></script>
+</head>
+<body>
+<nav class="navbar navbar-default">
+    <div class="container-fluid">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/home/">首页</a>
+        </div>
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav">
+                <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>
+                <li><a href="#">{{ request.user.blog.site_title }}</a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                       aria-expanded="false">Dropdown <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#">Action</a></li>
+                        <li><a href="#">Another action</a></li>
+                        <li><a href="#">Something else here</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li><a href="#">Separated link</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li><a href="#">One more separated link</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="navbar-form navbar-left">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Search">
+                </div>
+                <button type="submit" class="btn btn-default">Submit</button>
+            </form>
+            <ul class="nav navbar-nav navbar-right">
+                {% if request.user.is_authenticated %}
+                    <li><a href="#">{{ request.user.username }}</a></li>
+                {% else %}
+                    <li><a href="/register/">注册</a></li>
+                    <li><a href="/login/">登录</a></li>
+                {% endif %}
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                       aria-expanded="false">更多操作<span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" data-toggle="modal" data-target=".bs-example-modal-lg">修改密码</a></li>
+                        <li><a href="/set_avatar/">修改头像</a></li>
+                        <li><a href="#">后台管理</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li><a href="/logout/">退出登录</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div><!-- /.navbar-collapse -->
+    </div><!-- /.container-fluid -->
+</nav>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">更多操作</h3>
+                </div>
+                <div class="panel-body">
+                    <ul class="list-group">
+                        <li class="list-group-item"><a href="/add_article/">添加文章</a></li>
+                        <li class="list-group-item"><a href="">添加分类</a></li>
+                        <li class="list-group-item"><a href="">添加标签</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-10">
+            {% block content %}
+            	<div>
+
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#home" aria-controls="home" role="tab"
+                                                              data-toggle="tab">文章管理</a></li>
+                    <li role="presentation"><a href="#profile" aria-controls="profile" role="tab"
+                                               data-toggle="tab">分类管理</a>
+                    </li>
+                    <li role="presentation"><a href="#messages" aria-controls="messages" role="tab" data-toggle="tab">标签管理</a>
+                    </li>
+                    <li role="presentation"><a href="#settings" aria-controls="settings" role="tab" data-toggle="tab">评论管理</a>
+                    </li>
+                    <li role="presentation"><a href="#users" aria-controls="users" role="tab"
+                                               data-toggle="tab">用户管理</a>
+                    </li>
+                </ul>
+
+                <!-- Tab panes -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="home">
+                        <table class="table-hover table table-striped">
+                            <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>发布时间</th>
+                                <th>评论数</th>
+                                <th>点赞数</th>
+                                <th>操作</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for article_obj in article_queryset %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ request.user.username }}/article/{{ article_obj.pk }}">{{ article_obj.title }}</a>
+                                    </td>
+                                    <td>{{ article_obj.create_time }}</td>
+                                    <td>{{ article_obj.comment_num }}</td>
+                                    <td>{{ article_obj.up_num }}</td>
+                                    <td><a href="/edit/article/{{ article_obj.pk }}/" class="btn btn-primary btn-xs">编辑</a></td>
+                                    <td>
+                                        <form action="/delete/article/{{ article_obj.pk }}/" method="post">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger btn-xs">删除</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="profile">
+                        <table class="table-hover table table-striped">
+                            <thead>
+                            <tr>
+                                <th>分类名</th>
+                                <th>操作</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for category_obj in category_queryset %}
+                                <tr>
+                                    <td>{{ category_obj.name }}</td>
+                                    <td><a href="" class="btn btn-primary btn-xs">编辑</a></td>
+                                    <td><a href="" class="btn btn-danger btn-xs">删除</a></td>
+                                </tr>
+                            {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="messages">
+                        <table class="table-hover table table-striped">
+                            <thead>
+                            <tr>
+                                <th>标签名</th>
+                                <th>操作</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for tag_obj in tag_queryset %}
+                                <tr>
+                                    <td>{{ tag_obj.name }}</td>
+                                    <td><a href="" class="btn btn-primary btn-xs">编辑</a></td>
+                                    <td><a href="" class="btn btn-danger btn-xs">删除</a></td>
+                                </tr>
+                            {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="settings">
+                        <table class="table-hover table table-striped">
+                            <thead>
+                            <tr>
+                                <th>评论内容</th>
+                                <th>文章</th>
+                                <th>时间</th>
+                                <th>删除</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for comment_obj in comment_queryset %}
+                                <tr>
+                                    <td>{{ comment_obj.content }}</td>
+                                    <td><a href="/{{ comment_obj.article.blog.userinfo.username }}/article/{{ comment_obj.article.pk }}">{{ comment_obj.article.title }}</a></td>
+                                    <td>{{ comment_obj.create_time|date:'Y年m月d日 h:i:s' }}</td>
+                                    <td>
+                                        <form action="/delete/comment/{{ comment_obj.pk }}/" method="post">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger btn-xs">删除</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="users">
+                        <h3>修改用户信息</h3>
+                        <form id="form">
+                            {% csrf_token %}
+                            <label for="username">用户名</label>
+                            <div>
+                                <input type="text" name="username" id="username" class="form-control" value="{{ request.user.username }}" disabled>
+                            </div>
+                            <br>
+                            <label for="phone">手机号</label>
+                            <div>
+                                 <input type="text" name="phone" id="phone" class="form-control" value="{{ request.user.phone }}">
+                                <span style="color: red" id="phone_error"></span>
+                            </div>
+                            <br>
+                           <label for="email">邮箱</label>
+                            <div>
+                                 <input type="text" name="email" id="email" class="form-control" value="{{ request.user.email }}">
+                                <span style="color: red" id="email_error"></span>
+                            </div>
+                            <br>
+                            <label for="site_name">站点名</label>
+                            <div>
+                                 <input type="text" name="site_name" id="site_name" class="form-control" value="{{ blog.site_name }}">
+                            </div>
+                            <br>
+                            <label for="site_title">站点标题</label>
+                            <div>
+                                 <input type="text" name="site_title" id="site_title" class="form-control" value="{{ blog.site_title }}">
+                            </div>
+                            <label for="site_theme">站点样式</label>
+                            <div>
+                                 <input type="file" name="site_theme" id="site_theme" class="form-control">
+                            </div>
+                            <br>
+                            <button id="edit_msg" type="button" class="btn btn-success">修改</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+            {% endblock %}
+        </div>
+    </div>
+</div>
+</body>
+{% block js %}
+    <script>
+        $('#edit_msg').click(function (){
+            let formDataObj=new FormData()
+            formDataObj.append('csrfmiddlewaretoken',$("input[name='csrfmiddlewaretoken']").val())
+            formDataObj.append('phone',$('#phone').val())
+            formDataObj.append('email',$('#email').val())
+            formDataObj.append('site_name',$('#site_name').val())
+            formDataObj.append('site_title',$('#site_title').val())
+            formDataObj.append('site_theme',$('#site_theme')[0].files[0])
+            $.ajax({
+                url:'/edit_user/',
+                type:'post',
+                data:formDataObj,
+                contentType:false,
+                processData:false,
+                success:function (args){
+                    if(args.code === 0){
+                        window.location.reload()
+                    }else {
+                        $('#phone_error').text(args.phone)
+                        $('#email_error').text(args.email)
+                    }
+                }
+            })
+        })
+    </script>
+{% endblock %}
+</html>

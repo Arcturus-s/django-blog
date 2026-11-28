@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'bootstrap-3.4.1-dist/css/bootstrap.min.css' %}">
+    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'bootstrap-3.4.1-dist/js/bootstrap.min.js' %}"></script>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2 ">
+            <form id="myform">
+                {% csrf_token %}
+                {% for form in form_obj %}
+                    <div class="form-group">
+                        <label for="">{{ form.label }}</label>
+                        {{ form }}
+                        <span style="color:red"></span>
+                    </div>
+                {% endfor %}
+                <div class="form-group">
+                    <label for="myfile">
+                        头像：
+                        <p><img src="{% static '/image/../media/avatar/default.jpg' %}" alt="" height="200px" width="200px"></p>
+                    </label>
+                    <input type="file" id="myfile" style="display: none">
+                </div>
+                <input type="button" id="commit" value="注册" class="btn btn-primary pull-right">
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+<script>
+    $('#myfile').change(function (){
+        //1.获取file框上传的文件对象
+        let file = $('#myfile')[0].files[0]
+        //2.生成一个文件阅读器对象
+        let myFileRead = new FileReader()
+        //3.读取文件对象
+        myFileRead.readAsDataURL(file)
+        //等待结果读取完再修改
+        myFileRead.onload = function () {
+            //4.将读取出来的结果修改为标签src属性的值
+            $('img').attr('src',myFileRead.result)
+        }
+
+    })
+
+    $('#commit').click(function () {
+        //发送ajax请求，因为既包含普通键值对，又包含文件对象，利用formdata对象
+        let formDataObj = new FormData()
+        //$.each(可迭代对象，回调函数(循环索引，循环到的对象){})，他可以很方便的循环数组中的每个元素，并把索引和元素值传给你的回调函数
+        //$('#myform').serializeArray():[{...}{...}{...}{...}{...}]:获取form中所有普通input框的name和value属性
+        $.each($('#myform').serializeArray(),function (index,obj){
+            formDataObj.append(obj.name,obj.value)
+        })
+
+        //添加文件
+        formDataObj.append('avatar',$('#myfile')[0].files[0])
+
+        //发送ajax请求
+        $.ajax({
+            url:'',
+            type:'post',
+            data:formDataObj,
+            contentType:false,
+            processData: false,
+            success:function (args){
+                if (args.code === 0){
+                    window.location.href = args.url
+                }else{
+                    //将报错信息展示在span标签中
+                    //args.msg是个可迭代对象
+                    $.each(args.msg,function (index,obj){
+                        let target_id = '#id_' + index
+                        $(target_id).next().text(obj[0]).parent().addClass('has-error')
+                    })
+                    
+                }
+            }
+            }
+        )
+
+    })
+    //给input框绑定一个聚焦事件
+    $('input').focus(function (){
+        //移除报错信息和样式
+        $(this).next().text('').parent().removeClass('has-error')
+    })
+</script>
+</html>

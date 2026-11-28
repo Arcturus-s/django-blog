@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'bootstrap-3.4.1-dist/css/bootstrap.min.css' %}">
+    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'bootstrap-3.4.1-dist/js/bootstrap.min.js' %}"></script>
+</head>
+<body>
+{#导航条#}
+<nav class="navbar navbar-default">
+  <div class="container-fluid">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#">Brand</a>
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+      <ul class="nav navbar-nav">
+        <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>
+        <li><a href="#">Link</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Dropdown <span class="caret"></span></a>
+          <ul class="dropdown-menu">
+            <li><a href="#">Action</a></li>
+            <li><a href="#">Another action</a></li>
+            <li><a href="#">Something else here</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="#">Separated link</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="#">One more separated link</a></li>
+          </ul>
+        </li>
+      </ul>
+      <form class="navbar-form navbar-left" action="/home/" method="get">
+        <div class="form-group">
+          <input type="text" class="form-control" placeholder="搜索标题/正文/简介" name="q">
+        </div>
+        <button type="submit" class="btn btn-default">搜索</button>
+      </form>
+      <ul class="nav navbar-nav navbar-right">
+          {% if request.user.is_authenticated %}
+              <li><a href="#">{{ request.user.username }}</a></li>
+          {% else %}
+              <li><a href="/register/">注册</a></li>
+              <li><a href="/login/">登录</a></li>
+          {% endif %}
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">更多操作<span class="caret"></span></a>
+          <ul class="dropdown-menu">
+            <li><a href="#" data-toggle="modal" data-target=".bs-example-modal-lg">修改密码</a></li>
+            <li><a href="/set_avatar/">修改头像</a></li>
+            <li><a href="/backend/">后台管理</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="/logout/">退出登录</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
+
+{#文章#}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">广告位1</h3>
+                </div>
+                <div class="panel-body">
+                    正在招租中...
+                </div>
+            </div>
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title">广告位2</h3>
+                </div>
+                <div class="panel-body">
+                    正在招租中...
+                </div>
+            </div>
+            <div class="panel panel-warning">
+                <div class="panel-heading">
+                    <h3 class="panel-title">广告位3</h3>
+                </div>
+                <div class="panel-body">
+                    正在招租中...
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            {% if keyword %}
+            	<div class="alert alert-info">
+                    你这个关键字<strong>{{ keyword }}</strong>共搜索到
+                    <strong>{{ paginator.count }}</strong>篇相关文章
+                    <a href="/home/" class="pull-right">清除搜索</a>
+                </div>
+            {% endif %}
+            {% for article_obj in page_obj %}
+                <div class="media">
+                    <h4 class="media-heading"><a href="{{ article_obj.blog.userinfo.username }}/article/{{ article_obj.pk }}">{{ article_obj.title }}</a></h4>
+                    <div class="media-left">
+                        <a href="#">
+                            <img class="media-object" src="/media/{{ article_obj.blog.userinfo.avatar }}" alt="..." height="50px" width="50px">
+                        </a>
+                    </div>
+                    <div class="media-body">
+                        {{ article_obj.desc }}
+                    </div>
+                    <div>
+                        <span><a href="/{{ article_obj.blog.userinfo.username }}/">{{ article_obj.blog.userinfo.username }}</a></span>&nbsp&nbsp&nbsp&nbsp
+                        <span>{{ article_obj.create_time | date:'Y-m-d' }}</span>&nbsp&nbsp&nbsp&nbsp
+                        <span><span class="glyphicon glyphicon-comment"></span>&nbsp{{ article_obj.comment_num }}</span>&nbsp&nbsp&nbsp&nbsp
+                        <span><span class="glyphicon glyphicon-thumbs-up"></span>&nbsp{{ article_obj.up_num }}</span>&nbsp&nbsp&nbsp&nbsp
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-warning">
+                    你没有找到
+                    {% if keyword %}
+                        包含关键字{{ keyword }}
+                    {% endif %}
+                    的文章
+                </div>
+            {% endfor %}
+            <nav>
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    	<li><a href="/home/?q={{ keyword }}&page={{ page_obj.previous_page_number }}">上一页</a></li>
+                    {% else %}
+                        <li class="disabled"><span>上一页</span></li>    
+                    {% endif %} 
+                
+                    {% for p in paginator.page_range %}
+                    	{% if p == page_obj.number %}
+                    		<li class="active"><span>{{ p }}</span></li>
+                        {% else %}
+                            <li><a href="/home/?q={{ keyword }}&page={{ p }}">{{ p }}</a></li>
+                    	{% endif %} 
+                    {% endfor %}
+                
+                    {% if page_obj.has_next %}
+                    	<li><a href="/home/?q={{ keyword }}&page={{ page_obj.next_page_number }}">下一页</a></li>
+                    {% else %}
+                        <li class="disabled"><span>下一页</span></li>
+                    {% endif %}     
+                </ul>
+            </nav>
+        </div>
+        <div class="col-md-2">
+            {% load mytag %}
+            {% user_rank 8 %}
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Large modal -->
+<div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <h3 class="text-center">修改密码</h3>
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <div class="form-group">
+                    <label for="">用户名:</label>
+                    <input type="text" name="username" class="form-control" value="{{ request.user.username }}" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="old_password">原密码:</label>
+                    <input type="text" name="old_password" class="form-control" id="old_password">
+                </div>
+                <div class="form-group">
+                    <label for="">新密码:</label>
+                    <input type="text" name="new_password" class="form-control" id="new_password">
+                </div>
+                <div class="form-group">
+                    <label for="">确认密码:</label>
+                    <input type="text" name="con_password" class="form-control" id="con_password">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消修改</button>
+                    <button type="button" class="btn btn-primary" id="edit_password">确认修改</button>
+                    <span class="pull-right" id="password_error" style="color:red"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+</body>
+
+<script>
+    $('#edit_password').click(function (){
+        $.ajax({
+            url:'/set_password/',
+            type:'post',
+            data:{
+                'old_password': $('#old_password').val(),
+                'new_password': $('#new_password').val(),
+                'con_password': $('#con_password').val(),
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            success:function (args){
+                if(args.code === 0){
+                    //刷新页面
+                    window.location.reload()
+                }else{
+                    $('#password_error').text(args.msg)
+                }
+            }
+        })
+    })
+</script>
+</html>
